@@ -3,6 +3,7 @@ from __future__ import print_function, unicode_literals
 
 import re
 import os
+import unicodedata
 import collections
 from cslavonic.numerals import CU_TITLO, CU_THOUSAND, CU_NUMBER, cu_parse_int
 
@@ -25,9 +26,10 @@ def _replace_digits(text):
     return re.sub(MAYBE_DIGIT_REGEX, sub, text)
 
 def expand_titlo(text):
-    text = _replace_titlo(text)
+    '''Expands titlo abbreviations and numbers. Rules match in NFD, whatever the input; the result is NFC.'''
+    text = _replace_titlo(unicodedata.normalize('NFD', text))
     text = _replace_digits(text)
-    return text
+    return unicodedata.normalize('NFC', text)
 
 def _build_replacer(mapping):
 
@@ -51,7 +53,7 @@ def _read_untitlo_map():
                 continue
             parts = line.split('\t')
             assert len(parts) == 2, parts
-            key = parts[0].replace('.', r'\b')
+            key = unicodedata.normalize('NFD', parts[0]).replace('.', r'\b')
             yield key, parts[1]
 
 _replace_titlo = _build_replacer(collections.OrderedDict(_read_untitlo_map()))
