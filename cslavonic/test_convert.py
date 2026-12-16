@@ -12,6 +12,9 @@ class TestConvert(unittest.TestCase):
 
         self.assertEqual(result, 'ꙗ҆́кѡ да благоꙋгоди́тъ Бо́гу')
 
+    def test_first_rule_wins(self):
+        self.assertEqual(expand_titlo('кр҃стъ'), 'кре́стъ')
+
     def test_digit(self):
 
         result = expand_titlo('а҃\u0456 рк҃г')
