@@ -13,6 +13,8 @@ MAYBE_DIGIT_RE = '(\\b|' + CU_THOUSAND + '{0,2})' + CU_DIGIT_LETTER + '+' + CU_T
     + CU_DIGIT_LETTER + r'*(?=' + CU_DIGIT_LETTER_NOT + '|$)'
 MAYBE_DIGIT_REGEX = re.compile(MAYBE_DIGIT_RE, re.IGNORECASE+re.UNICODE+re.MULTILINE)
 
+POKRYTIE = '\u0487'  # often left out after a superscript letter: гдⷭь for гдⷭ҇ь
+
 def _replace_digits(text):
     def sub(mtc):
         try:
@@ -29,11 +31,11 @@ def expand_titlo(text):
 
 def _build_replacer(mapping):
 
-    regexp = re.compile('|'.join(x.replace('.', r'\b') for x in mapping.keys()), flags=re.MULTILINE+re.UNICODE)
-    values = {x.replace(r'\b', ''): y for x, y in mapping.items()}
+    regexp = re.compile('|'.join(x.replace('.', r'\b').replace(POKRYTIE, POKRYTIE + '?') for x in mapping.keys()), flags=re.MULTILINE+re.UNICODE)
+    values = {x.replace(r'\b', '').replace(POKRYTIE, ''): y for x, y in mapping.items()}
 
     def replacer(text):
-        return re.sub(regexp, lambda mtc: values[mtc.group()], text)
+        return re.sub(regexp, lambda mtc: values[mtc.group().replace(POKRYTIE, '')], text)
 
     return replacer
 

@@ -12,6 +12,10 @@ class TestConvert(unittest.TestCase):
 
         self.assertEqual(result, 'ꙗ҆́кѡ да благоꙋгоди́тъ Бо́гу')
 
+    def test_without_pokrytie(self):
+        self.assertEqual(expand_titlo('гдⷭь'), expand_titlo('гдⷭ҇ь'))
+        self.assertEqual(expand_titlo('хрⷭто́ва'), expand_titlo('хрⷭ҇то́ва'))
+
     def test_digit(self):
 
         result = expand_titlo('а҃\u0456 рк҃г')
