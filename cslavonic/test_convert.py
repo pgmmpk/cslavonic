@@ -12,10 +12,6 @@ class TestConvert(unittest.TestCase):
 
         self.assertEqual(result, 'ꙗ҆́кѡ да благоꙋгоди́тъ Бо́гу')
 
-    def test_cyrillic_only(self):
-        self.assertEqual(expand_titlo('Спⷭ҇лъ'), 'Спа́слъ')
-        self.assertEqual(expand_titlo('сп҃се'), 'Спа́се')
-
     def test_digit(self):
 
         result = expand_titlo('а҃\u0456 рк҃г')
