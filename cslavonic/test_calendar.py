@@ -13,7 +13,7 @@ class TestCalendar(unittest.TestCase):
     def test1(self):
     
         jdn = get_julian_day(2016, 3, 30)
-        self.assertEquals(jdn, 2457478)
+        self.assertEqual(jdn, 2457478)
     
         date = get_calendar(jdn)
         self.assertEqual(date, (2016, 3, 30))
@@ -56,7 +56,7 @@ class TestCalendar(unittest.TestCase):
 
     def test_indiction(self):
         indict = indiction(2016)
-        self.assertEquals(indict, 6)
+        self.assertEqual(indict, 6)
 
         indict = indiction(2010)
-        self.assertEquals(indict, 15)
+        self.assertEqual(indict, 15)
