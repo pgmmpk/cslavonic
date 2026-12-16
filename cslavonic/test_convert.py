@@ -12,6 +12,11 @@ class TestConvert(unittest.TestCase):
 
         self.assertEqual(result, 'ꙗ҆́кѡ да благоꙋгоди́тъ Бо́гу')
 
+    def test_any_normalization(self):
+        for word in ('бж҃їѧ', 'бж҃і\u0308ѧ'):
+            self.assertEqual(expand_titlo(word), 'бо́жїѧ')
+        self.assertEqual(expand_titlo('сп҃с\u0438\u0300'), 'спасѝ')
+
     def test_digit(self):
 
         result = expand_titlo('а҃\u0456 рк҃г')
