@@ -17,6 +17,12 @@ class TestConvert(unittest.TestCase):
             self.assertEqual(expand_titlo(word), 'бо́жїѧ')
         self.assertEqual(expand_titlo('сп҃с\u0438\u0300'), 'спасѝ')
 
+    def test_one_stress(self):
+        self.assertEqual(expand_titlo('крⷭ҇ти́телѧ'), 'крести́телѧ')
+        self.assertEqual(expand_titlo('чⷭ҇тны́ѧ'), 'честны́ѧ')
+        self.assertEqual(expand_titlo('крⷭ҇тъ'), 'кре́стъ')
+        self.assertEqual(expand_titlo('прпⷣбномч҃никъ'), 'преподобному́ченикъ')
+
     def test_digit(self):
 
         result = expand_titlo('а҃\u0456 рк҃г')
