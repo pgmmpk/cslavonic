@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cslavonic"
+dynamic = ["version"]
+description = "Utilities for working with Church Slavonic language"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mike Kroutikov", email = "pgmmpk@gmail.com" }]
+keywords = ["church slavonic", "language"]
+requires-python = ">=3.8"
+dependencies = ["fonttools"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Intended Audience :: Religion",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://github.com/pgmmpk/cslavonic"
+
+[project.scripts]
+cu_codechart = "cslavonic.cu_codechart:main"
+cu_normalize = "cslavonic.cu_normalize:main"
+cu_reencode = "cslavonic.cu_reencode:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "cslavonic.__version__" }
+
+[tool.setuptools.package-data]
+cslavonic = ["resources/*.tsv"]
