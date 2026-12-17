@@ -1,7 +1,5 @@
 # cslavonic
 
-[![Build Status](https://travis-ci.org/pgmmpk/cslavonic.svg?branch=master)](https://travis-ci.org/pgmmpk/cslavonic)
-
 Utilities to work with [Church Slavonic language](https://en.wikipedia.org/wiki/Church_Slavonic_language)
 
 * `cu_reencode` re-encodes text from legacy UCS encoding to Unicode utf-8
