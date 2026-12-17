@@ -34,14 +34,20 @@ def expand_titlo(text):
 
 def _build_replacer(mapping):
 
-    regexp = re.compile('|'.join(x.replace('.', r'\b').replace(POKRYTIE, POKRYTIE + '?') for x in mapping.keys()), flags=re.MULTILINE+re.UNICODE)
-    values = {x.replace(r'\b', '').replace(POKRYTIE, ''): y for x, y in mapping.items()}
+    regexp = re.compile('|'.join('(' + x.replace('.', r'\b').replace(POKRYTIE, POKRYTIE + '?') + ')' for x in mapping.keys()), flags=re.MULTILINE+re.UNICODE+re.IGNORECASE)
+    values = list(mapping.values())
+
+    def value(mtc):  # by the rule that matched (гдⷭ҇ь. and гдⷭ҇ь differ), in the case of the source: бг҃а, Бг҃а, БГ҃А
+        x, letters = values[mtc.lastindex - 1], [c for c in mtc.group() if c.isalpha()]
+        if len(letters) > 1 and all(c.isupper() for c in letters):
+            return x.upper()
+        return (x[0].upper() if letters[0].isupper() else x[0].lower()) + x[1:]
 
     def replacer(text):
         def word(w):
             w = w.group()
             matches = list(regexp.finditer(w))
-            expanded = [values[m.group().replace(POKRYTIE, '')] for m in matches]
+            expanded = [value(m) for m in matches]
             keep = -1 if STRESS.search(regexp.sub('', w)) else max((i for i, x in enumerate(expanded) if STRESS.search(x)), default=-1)
             out, end = [], 0
             for i, (m, x) in enumerate(zip(matches, expanded)):
