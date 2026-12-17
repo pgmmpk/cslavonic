@@ -1,48 +1,70 @@
-# coding: utf-8
-from __future__ import print_function, unicode_literals
-
-import unittest
 from cslavonic.convert import expand_titlo
 
-class TestConvert(unittest.TestCase):
 
-    def test_expand_titlo(self):
+def test_expand_titlo():
+    result = expand_titlo('ꙗ҆́кѡ да бл҃гоꙋгоди́тъ бг҃ꙋ')
 
-        result = expand_titlo('ꙗ҆́кѡ да бл҃гоꙋгоди́тъ бг҃ꙋ')
+    assert result == 'ꙗ҆́кѡ да благоꙋгоди́тъ Бо́гу'
 
-        self.assertEqual(result, 'ꙗ҆́кѡ да благоꙋгоди́тъ Бо́гу')
 
-    def test_any_normalization(self):
-        for word in ('бж҃їѧ', 'бж҃і\u0308ѧ'):
-            self.assertEqual(expand_titlo(word), 'бо́жїѧ')
-        self.assertEqual(expand_titlo('сп҃с\u0438\u0300'), 'спасѝ')
+def test_any_normalization():
+    for word in ('бж҃їѧ', 'бж҃і\u0308ѧ'):
+        assert expand_titlo(word) == 'бо́жїѧ'
+    assert expand_titlo('сп҃с\u0438\u0300') == 'спасѝ'
 
-    def test_hidden_vowels(self):
-        for word, full in [('мч҃нкъ', 'му́ченикъ'), ('мч҃нцы', 'му́ченицы'), ('мч҃нче', 'му́чениче'),
-                           ('сщ҃енномч҃нка', 'свѧщенному́ченика'), ('ᲂу҆ч҃нкѝ', 'ᲂу҆ченикѝ'), ('ᲂу҆ч҃нїе', 'ᲂу҆че́нїе'),
-                           ('воскрⷭ҇нїе', 'воскресе́нїе'), ('воскрⷭ҇нъ', 'воскре́сенъ'), ('воскрⷭ҇ною', 'воскре́сною'),
-                           ('влⷣчцы', 'влады́чицы'), ('првⷣнъ', 'пра́веденъ'), ('првⷣна', 'пра́ведна'), ('млⷣнцъ', 'младе́нецъ')]:
-            self.assertEqual(expand_titlo(word), full)
 
-    def test_digit(self):
+def test_hidden_vowels():
+    for word, full in [('мч҃нкъ', 'му́ченикъ'), ('мч҃нцы', 'му́ченицы'), ('мч҃нче', 'му́чениче'),
+                       ('сщ҃енномч҃нка', 'свѧщенному́ченика'), ('ᲂу҆ч҃нкѝ', 'ᲂу҆ченикѝ'), ('ᲂу҆ч҃нїе', 'ᲂу҆че́нїе'),
+                       ('воскрⷭ҇нїе', 'воскресе́нїе'), ('воскрⷭ҇нъ', 'воскре́сенъ'), ('воскрⷭ҇ною', 'воскре́сною'),
+                       ('влⷣчцы', 'влады́чицы'), ('првⷣнъ', 'пра́веденъ'), ('првⷣна', 'пра́ведна'), ('млⷣнцъ', 'младе́нецъ')]:
+        assert expand_titlo(word) == full
 
-        result = expand_titlo('а҃\u0456 рк҃г')
 
-        self.assertEqual(result, '11 123')
+def test_digit():
+    result = expand_titlo('а҃\u0456 рк҃г')
 
-    def test_more_digits(self):
+    assert result == '11 123'
 
-        result = expand_titlo('\u043f\u0483')
-        self.assertEqual(result, '80')
 
-        result = expand_titlo(':\u043f\u0483.')
-        self.assertEqual(result, ':80.')
+def test_more_digits():
+    result = expand_titlo('\u043f\u0483')
+    assert result == '80'
 
-        result = expand_titlo(' \u043f\u0483 ')
-        self.assertEqual(result, ' 80 ')
+    result = expand_titlo(':\u043f\u0483.')
+    assert result == ':80.'
 
-        result = expand_titlo('҂ацп҃а')
-        self.assertEqual(result, '1981')
+    result = expand_titlo(' \u043f\u0483 ')
+    assert result == ' 80 '
 
-if __name__ == '__main__':
-    unittest.main()
+    result = expand_titlo('҂ацп҃а')
+    assert result == '1981'
+
+
+def test_first_rule_wins():
+    assert expand_titlo('кр҃стъ') == 'кре́стъ'
+
+
+def test_cyrillic_only():
+    assert expand_titlo('Спⷭ҇лъ') == 'Спа́слъ'
+    assert expand_titlo('сп҃се') == 'Спа́се'
+
+
+def test_missing_rules():
+    for word, full in [('бж҃є́ственна', 'божє́ственна'), ('а҆́г҃глъ', 'а҆́нгелъ'), ('равноа́гг҃еленъ', 'равноа́нгеленъ'),
+                       ('нбⷭ҇ѣ', 'небе́сѣ'), ('нбⷭ҇ный', 'небе́сный'), ('блж҃еннагѡ', 'блаженнагѡ'), ('ндⷧ҇ѧ', 'недѣ́лѧ'),
+                       ('пнⷣльникъ', 'понедѣ́льникъ'), ('ст҃телє', 'свѧти́телє'), ('бл҃гочⷭ҇тивъ', 'благоче́стивъ'),
+                       ('ѡ҆чⷭ҇ти', 'ѡ҆чи́сти')]:
+        assert expand_titlo(word) == full
+
+
+def test_without_pokrytie():
+    assert expand_titlo('гдⷭь') == expand_titlo('гдⷭ҇ь')
+    assert expand_titlo('хрⷭто́ва') == expand_titlo('хрⷭ҇то́ва')
+
+
+def test_one_stress():
+    assert expand_titlo('крⷭ҇ти́телѧ') == 'крести́телѧ'
+    assert expand_titlo('чⷭ҇тны́ѧ') == 'честны́ѧ'
+    assert expand_titlo('крⷭ҇тъ') == 'кре́стъ'
+    assert expand_titlo('прпⷣбномч҃никъ') == 'преподобному́ченикъ'
