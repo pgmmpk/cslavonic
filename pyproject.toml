@@ -35,3 +35,6 @@ version = { attr = "cslavonic.__version__" }
 
 [tool.setuptools.package-data]
 cslavonic = ["resources/*.tsv"]
+
+[tool.pytest.ini_options]
+testpaths = ["cslavonic"]
