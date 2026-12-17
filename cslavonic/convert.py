@@ -14,6 +14,9 @@ MAYBE_DIGIT_RE = '(\\b|' + CU_THOUSAND + '{0,2})' + CU_DIGIT_LETTER + '+' + CU_T
     + CU_DIGIT_LETTER + r'*(?=' + CU_DIGIT_LETTER_NOT + '|$)'
 MAYBE_DIGIT_REGEX = re.compile(MAYBE_DIGIT_RE, re.IGNORECASE+re.UNICODE+re.MULTILINE)
 
+POKRYTIE = '\u0487'  # often left out after a superscript letter: гдⷭь for гдⷭ҇ь
+STRESS = re.compile('[\u0300\u0301\u0311]')  # one per word: its own (крⷭ҇ти́тель), else the last rule's (прпⷣбномч҃никъ)
+
 def _replace_digits(text):
     def sub(mtc):
         try:
@@ -31,11 +34,21 @@ def expand_titlo(text):
 
 def _build_replacer(mapping):
 
-    regexp = re.compile('|'.join(x.replace('.', r'\b') for x in mapping.keys()), flags=re.MULTILINE+re.UNICODE)
-    values = {x.replace(r'\b', ''): y for x, y in mapping.items()}
+    regexp = re.compile('|'.join(x.replace('.', r'\b').replace(POKRYTIE, POKRYTIE + '?') for x in mapping.keys()), flags=re.MULTILINE+re.UNICODE)
+    values = {x.replace(r'\b', '').replace(POKRYTIE, ''): y for x, y in mapping.items()}
 
     def replacer(text):
-        return re.sub(regexp, lambda mtc: values[mtc.group()], text)
+        def word(w):
+            w = w.group()
+            matches = list(regexp.finditer(w))
+            expanded = [values[m.group().replace(POKRYTIE, '')] for m in matches]
+            keep = -1 if STRESS.search(regexp.sub('', w)) else max((i for i, x in enumerate(expanded) if STRESS.search(x)), default=-1)
+            out, end = [], 0
+            for i, (m, x) in enumerate(zip(matches, expanded)):
+                out += [w[end:m.start()], x if i == keep else STRESS.sub('', x)]
+                end = m.end()
+            return ''.join(out) + w[end:]
+        return re.sub(r'\S+', word, text)
 
     return replacer
 
